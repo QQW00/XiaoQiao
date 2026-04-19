@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>小侨大王饿了</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(145deg, #fff5e9 0%, #ffe6d5 100%);
+      font-family: 'Quicksand', 'Segoe UI', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* 背景装饰 —— 保留趣味氛围 */
+    body::before {
+      content: "🍚";
+      font-size: 120px;
+      position: absolute;
+      left: 5%;
+      bottom: 10%;
+      opacity: 0.1;
+      transform: rotate(-15deg);
+      pointer-events: none;
+    }
+    body::after {
+      content: "🍚";
+      font-size: 180px;
+      position: absolute;
+      right: 3%;
+      top: 5%;
+      opacity: 0.08;
+      transform: rotate(20deg);
+      pointer-events: none;
+    }
+
+    /* 清透卡片 —— 保留毛玻璃效果 */
+    .card {
+      max-width: 700px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 64px 64px 48px 48px;
+      box-shadow: 0 25px 40px -10px rgba(180, 100, 30, 0.25),
+                  0 8px 20px rgba(0, 0, 0, 0.08),
+                  inset 0 2px 4px rgba(255, 255, 255, 0.8);
+      padding: 40px 30px 45px;
+      border: 2px solid #fff9f0;
+      transition: all 0.2s ease;
+    }
+
+    .content-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 人物区域 */
+    .qiao-wrapper {
+      flex: 0 1 auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .character-box {
+      position: relative;
+      display: inline-block;
+    }
+
+    /* ★ 移除粉色椭圆边框/背景 —— 完全透明融入卡片 */
+    .pixel-canvas {
+      display: block;
+      width: 240px;
+      height: 240px;
+      background: transparent;           /* 透明背景 */
+      image-rendering: crisp-edges;
+      image-rendering: pixelated;
+      transition: transform 0.2s;
+      /* 无边框、无圆角、无阴影 */
+    }
+
+    .pixel-canvas:hover {
+      transform: scale(1.02);
+    }
+
+    /* 独白气泡 —— 位置上移 (top: -75px) */
+    .speech-bubble {
+      position: absolute;
+      top: -75px;                        /* 从 -55px 上移至 -75px */
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fffef7;
+      padding: 16px 24px;
+      border-radius: 40px 40px 40px 12px;
+      box-shadow: 0 8px 0 #b45f3a, 0 12px 20px -5px rgba(140, 70, 20, 0.25);
+      border: 3px solid #fdc28c;
+      white-space: nowrap;
+      z-index: 10;
+    }
+
+    /* 气泡尾巴 */
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -18px;
+      left: 30px;
+      width: 0;
+      height: 0;
+      border-left: 18px solid transparent;
+      border-right: 8px solid transparent;
+      border-top: 20px solid #fdc28c;
+      filter: drop-shadow(0 6px 0 #b45f3a);
+      z-index: 5;
+    }
+
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      bottom: -13px;
+      left: 32px;
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 16px solid #fffef7;
+      z-index: 12;
+    }
+
+    .bubble-text {
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: #582f0e;
+      letter-spacing: 1px;
+      text-shadow: 2px 2px 0 #ffe0b9;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.2;
+    }
+
+    .bubble-text span {
+      font-size: 2.2rem;
+      margin-right: 4px;
+    }
+
+    /* 点缀星星 */
+    .spark {
+      position: absolute;
+      font-size: 26px;
+      user-select: none;
+    }
+
+    /* 响应式 */
+    @media (max-width: 550px) {
+      .card {
+        padding: 30px 18px 35px;
+        border-radius: 40px;
+      }
+      .pixel-canvas {
+        width: 200px;
+        height: 200px;
+      }
+      .bubble-text {
+        font-size: 1.4rem;
+        white-space: normal;
+        word-break: keep-all;
+      }
+      .speech-bubble {
+        white-space: normal;
+        max-width: 230px;
+        padding: 12px 16px;
+        top: -65px;                       /* 移动端也相应上移 */
+      }
+    }
+
+    @media (max-width: 400px) {
+      .bubble-text {
+        font-size: 1.3rem;
+      }
+      .pixel-canvas {
+        width: 180px;
+        height: 180px;
+      }
+      .speech-bubble {
+        top: -60px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <!-- 氛围小装饰 -->
+  <div class="spark" style="top: 5%; right: 6%;">✨</div>
+  <div class="spark" style="bottom: 10%; left: 8%;">🍥</div>
+
+  <div class="content-row">
+    <div class="qiao-wrapper">
+      <div class="character-box">
+        <!-- 拼豆风格小女孩 —— 无任何装饰框 -->
+        <canvas id="pixelGirlCanvas" class="pixel-canvas" width="240" height="240" aria-label="拼豆卡通小女孩"></canvas>
+        
+        <!-- 独白框 —— 唯一文字 -->
+        <div class="speech-bubble">
+          <div class="bubble-text">
+            <span> 小侨大王饿了，要吃饭！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // 绘制拼豆风格卡通小女孩
+    const canvas = document.getElementById('pixelGirlCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    const size = 240;
+    const grid = 24;          
+    const cellSize = size / grid;  
+    
+    ctx.imageSmoothingEnabled = false;
+    
+    // 拼豆色板
+    const colors = {
+      skin: '#FEE3C0',
+      skinShadow: '#F2CDA0',
+      cheek: '#FFB0B0',
+      eyeWhite: '#FFFFFF',
+      eyePupil: '#3A2610',
+      eyeHighlight: '#FDF5E6',
+      hairMain: '#8B5E3C',
+      hairDark: '#6B3E23',
+      hairLight: '#B07D5B',
+      bow: '#FF7B9C',
+      bowDark: '#D94F70',
+      mouth: '#D66B5B',
+      outline: '#5E3A24'
+    };
+
+    function drawPixel(x, y, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+    }
+
+    // 清空为透明背景
+    ctx.clearRect(0, 0, size, size);
+    
+    // ---------- 绘制女孩 (同前，精致拼豆) ----------
+    // 头发底层
+    for (let row = 0; row < 24; row++) {
+      for (let col = 0; col < 24; col++) {
+        if (row >= 0 && row <= 11) {
+          if (col >= 4 && col <= 19) {
+            if (row >= 5 && row <= 10 && col >= 7 && col <= 16) continue;
+            drawPixel(col, row, colors.hairMain);
+          }
+        }
+        if (row >= 7 && row <= 14) {
+          if ((col >= 4 && col <= 6) || (col >= 17 && col <= 19)) {
+            drawPixel(col, row, colors.hairDark);
+          }
+        }
+      }
+    }
+
+    // 脸部
+    for (let row = 6; row <= 16; row++) {
+      for (let col = 6; col <= 17; col++) {
+        if (row === 6 || row === 16) {
+          if (col >= 8 && col <= 15) drawPixel(col, row, colors.skin);
+        } else if (row === 7 || row === 15) {
+          if (col >= 7 && col <= 16) drawPixel(col, row, colors.skin);
+        } else if (row === 8 || row === 14) {
+          if (col >= 6 && col <= 17) drawPixel(col, row, colors.skin);
+        } else {
+          if (col >= 6 && col <= 17) drawPixel(col, row, colors.skin);
+        }
+      }
+    }
+
+    // 腮红
+    drawPixel(8, 12, colors.cheek);
+    drawPixel(9, 12, colors.cheek);
+    drawPixel(15, 12, colors.cheek);
+    drawPixel(16, 12, colors.cheek);
+    drawPixel(8, 13, colors.cheek);
+    drawPixel(16, 13, colors.cheek);
+
+    // 眼睛
+    drawPixel(9, 9, colors.eyeWhite);
+    drawPixel(10, 9, colors.eyeWhite);
+    drawPixel(9, 10, colors.eyeWhite);
+    drawPixel(10, 10, colors.eyeWhite);
+    drawPixel(9, 9, colors.eyePupil);
+    drawPixel(10, 9, colors.eyePupil);
+    drawPixel(9, 10, colors.eyePupil);
+    drawPixel(10, 10, colors.eyePupil);
+    drawPixel(9, 9, colors.eyeHighlight);
+    
+    drawPixel(14, 9, colors.eyeWhite);
+    drawPixel(15, 9, colors.eyeWhite);
+    drawPixel(14, 10, colors.eyeWhite);
+    drawPixel(15, 10, colors.eyeWhite);
+    drawPixel(14, 9, colors.eyePupil);
+    drawPixel(15, 9, colors.eyePupil);
+    drawPixel(14, 10, colors.eyePupil);
+    drawPixel(15, 10, colors.eyePupil);
+    drawPixel(14, 9, colors.eyeHighlight);
+
+    // 嘴巴
+    drawPixel(11, 14, colors.mouth);
+    drawPixel(12, 14, colors.mouth);
+    drawPixel(13, 14, colors.mouth);
+    drawPixel(12, 15, colors.mouth);
+
+    // 刘海细节
+    for (let col = 8; col <= 15; col++) {
+      drawPixel(col, 5, colors.hairMain);
+      if (col >= 7 && col <= 16) drawPixel(col, 6, colors.hairLight);
+    }
+    drawPixel(7, 5, colors.hairDark);
+    drawPixel(16, 5, colors.hairDark);
+    drawPixel(6, 7, colors.hairMain);
+    drawPixel(17, 7, colors.hairMain);
+    
+    // 蝴蝶结
+    drawPixel(5, 2, colors.bow);
+    drawPixel(6, 2, colors.bow);
+    drawPixel(5, 3, colors.bow);
+    drawPixel(6, 3, colors.bow);
+    drawPixel(4, 3, colors.bowDark);
+    drawPixel(7, 3, colors.bowDark);
+    drawPixel(5, 4, colors.bow);
+    drawPixel(6, 4, colors.bow);
+    drawPixel(5, 3, '#FFD0D6');
+    
+    drawPixel(17, 2, colors.bow);
+    drawPixel(18, 2, colors.bow);
+    drawPixel(17, 3, colors.bow);
+    drawPixel(18, 3, colors.bow);
+    drawPixel(16, 3, colors.bowDark);
+    drawPixel(19, 3, colors.bowDark);
+    drawPixel(17, 4, colors.bow);
+    drawPixel(18, 4, colors.bow);
+    drawPixel(17, 3, '#FFD0D6');
+
+    // 脸侧阴影
+    drawPixel(6, 9, colors.skinShadow);
+    drawPixel(17, 9, colors.skinShadow);
+    
+    // 头发亮色
+    drawPixel(10, 3, colors.hairLight);
+    drawPixel(13, 3, colors.hairLight);
+    drawPixel(11, 4, colors.hairMain);
+    drawPixel(12, 4, colors.hairMain);
+    
+    // 衣领/衣服
+    drawPixel(11, 17, '#FADADD');
+    drawPixel(12, 17, '#FADADD');
+    drawPixel(11, 18, '#F5C6CB');
+    drawPixel(12, 18, '#F5C6CB');
+    for (let col = 9; col <= 14; col++) {
+      drawPixel(col, 19, '#FFD0B0');
+    }
+    drawPixel(8, 19, '#E5B89A');
+    drawPixel(15, 19, '#E5B89A');
+
+    // 鼠标悬停互动
+    const bubble = document.querySelector('.speech-bubble');
+    const characterBox = document.querySelector('.character-box');
+    if (characterBox) {
+      characterBox.addEventListener('mouseenter', () => {
+        if (bubble) {
+          bubble.style.transition = 'transform 0.2s, top 0.2s';
+          bubble.style.transform = 'translateX(-50%) scale(1.02)';
+        }
+      });
+      characterBox.addEventListener('mouseleave', () => {
+        if (bubble) {
+          bubble.style.transform = 'translateX(-50%) scale(1)';
+        }
+      });
+    }
+
+    // 更新控制台信息
+    console.log('小侨大王饿了！喊你吃饭啦~');
+  })();
+</script>
+</body>
+</html>
